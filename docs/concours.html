@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catalogue des concours — Concours Master">
+    <title>Concours — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1">
+    <section class="bg-clair min-h-screen">
+        <div class="hero-gradient py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-3">Catalogue des concours</h1>
+                <p class="text-gray-300 text-base sm:text-lg max-w-2xl">
+                    Choisissez votre concours et lancez une session en mode apprentissage, entraînement ou examen blanc.
+                </p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                <div class="relative flex-1">
+                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" id="searchInput" oninput="renderConcours()" placeholder="Rechercher un concours (ENAM, Douanes...)" class="cm-input pl-12 pr-4 py-3 text-sm">
+                </div>
+                <select id="domainFilter" onchange="renderConcours()" class="cm-input px-4 py-3 text-sm sm:w-56">
+                    <option value="">Tous les domaines</option>
+                </select>
+            </div>
+
+            <div id="concoursGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div id="noResults" class="hidden cm-card text-center py-16 px-6">
+                <h3 class="text-lg font-bold text-nuit mb-2">Aucun résultat</h3>
+                <p class="text-gray-500 text-sm">Essayez de modifier vos critères de recherche.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="conditionsModal" class="hidden fixed inset-0 z-50 bg-nuit/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+            <h3 id="condTitle" class="text-lg font-bold text-nuit">Conditions d'accès</h3>
+            <button type="button" onclick="document.getElementById('conditionsModal').classList.add('hidden')" class="text-gray-400 hover:text-nuit text-xl leading-none">&times;</button>
+        </div>
+        <p id="condBody" class="text-sm text-gray-600 leading-relaxed mb-5"></p>
+        <button type="button" onclick="document.getElementById('conditionsModal').classList.add('hidden')" class="w-full py-2.5 cm-btn-primary text-sm">Fermer</button>
+    </div>
+</div>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const domainColors = [
+    'bg-blue-100 text-blue-700',
+    'bg-purple-100 text-purple-700',
+    'bg-green-100 text-green-700',
+    'bg-amber-100 text-amber-700'
+];
+
+function getDomainColor(domain) {
+    let hash = 0;
+    for (let i = 0; i < domain.length; i++) hash = ((hash << 5) - hash) + domain.charCodeAt(i);
+    return domainColors[Math.abs(hash) % domainColors.length];
+}
+
+function showConditions(id) {
+    const c = CM.getDB().concours.find(x => Number(x.id) === Number(id));
+    if (!c) return;
+    document.getElementById('condTitle').textContent = 'Conditions — ' + c.nom;
+    document.getElementById('condBody').textContent = c.conditions || '';
+    document.getElementById('conditionsModal').classList.remove('hidden');
+}
+
+function renderConcours() {
+    const db = CM.getDB();
+    const search = document.getElementById('searchInput').value.toLowerCase().trim();
+    const dom = document.getElementById('domainFilter').value;
+
+    const published = db.concours.filter(c => Number(c.publie) === 1).filter(c => {
+        const matchText = !search || (c.nom + ' ' + (c.description || '')).toLowerCase().includes(search);
+        const matchDom = !dom || (c.domaine || '') === dom;
+        return matchText && matchDom;
+    });
+
+    const grid = document.getElementById('concoursGrid');
+    const noRes = document.getElementById('noResults');
+
+    if (published.length === 0) {
+        grid.innerHTML = '';
+        noRes.classList.remove('hidden');
+        return;
+    }
+    noRes.classList.add('hidden');
+
+    grid.innerHTML = published.map(c => {
+        const qCount = db.questions.filter(q => Number(q.concours_id) === Number(c.id) && Number(q.publie) === 1).length;
+        const mCount = db.matieres.filter(m => Number(m.concours_id) === Number(c.id)).length;
+        return `
+        <div class="cm-card cm-card-hover overflow-hidden flex flex-col">
+            <div class="p-6 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    ${c.domaine ? `<span class="inline-block px-3 py-1 rounded-lg text-xs font-semibold ${getDomainColor(c.domaine)}">${CM.escapeHtml(c.domaine)}</span>` : '<span></span>'}
+                    ${c.conditions ? `<button type="button" onclick="showConditions(${c.id})" class="text-xs font-medium text-elec hover:underline">Conditions</button>` : ''}
+                </div>
+                <h2 class="text-lg font-bold text-nuit mb-2">${CM.escapeHtml(c.nom)}</h2>
+                ${c.description ? `<p class="text-sm text-gray-500 mb-4 leading-relaxed">${CM.escapeHtml(c.description)}</p>` : ''}
+                <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-500 pt-2">
+                    <span>${qCount} question${qCount > 1 ? 's' : ''}</span>
+                    <span>·</span>
+                    <span>${mCount} matière${mCount > 1 ? 's' : ''}</span>
+                </div>
+            </div>
+            <div class="p-4 pt-0">
+                <div class="border-t border-gray-100 pt-4">
+                    ${qCount > 0 ? `
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="qcm.html?concours_id=${c.id}&mode=apprentissage&n=10" class="text-center px-2 py-2.5 rounded-xl bg-blue-50 text-elec text-xs font-semibold hover:bg-elec hover:text-white transition-all">Apprendre</a>
+                        <a href="qcm.html?concours_id=${c.id}&mode=entrainement&n=15" class="text-center px-2 py-2.5 rounded-xl bg-purple-50 text-violet text-xs font-semibold hover:bg-violet hover:text-white transition-all">Entraîner</a>
+                        <a href="qcm.html?concours_id=${c.id}&mode=examen&n=25" class="text-center px-2 py-2.5 rounded-xl bg-green-50 text-reussite text-xs font-semibold hover:bg-reussite hover:text-white transition-all">Examen</a>
+                    </div>` : '<p class="text-center text-sm text-gray-400 py-2">Aucune question publiée.</p>'}
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    CM.renderLayout('concours');
+    const db = CM.getDB();
+    const domaines = [...new Set(db.concours.filter(c => Number(c.publie) === 1 && c.domaine).map(c => c.domaine))];
+    const sel = document.getElementById('domainFilter');
+    domaines.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        sel.appendChild(opt);
+    });
+    renderConcours();
+});
+</script>
+</body>
+</html>

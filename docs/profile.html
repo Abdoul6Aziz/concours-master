@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto space-y-6">
+        <div class="cm-card p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+            <div id="avatarInit" class="w-20 h-20 rounded-full bg-gradient-to-br from-elec to-violet flex items-center justify-center text-white text-3xl font-extrabold shadow-lg flex-shrink-0">U</div>
+            <div class="text-center sm:text-left flex-1">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                    <h1 id="dispPseudo" class="text-2xl font-extrabold text-nuit"></h1>
+                    <span id="dispRole" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-elec"></span>
+                </div>
+                <p id="dispEmail" class="text-sm text-gray-500"></p>
+            </div>
+            <button type="button" onclick="CM.logout()" class="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold">Déconnexion</button>
+        </div>
+
+        <div class="cm-card p-6 sm:p-8">
+            <h2 class="text-lg font-bold text-nuit mb-4">Modifier mon pseudonyme</h2>
+            <div id="pMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+            <form onsubmit="savePseudo(event)" class="space-y-4">
+                <input id="pseudoInp" type="text" required minlength="2" class="cm-input px-4 py-3 text-sm">
+                <button type="submit" class="px-6 py-3 cm-btn-primary text-sm">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+function savePseudo(e) {
+    e.preventDefault();
+    const pseudo = document.getElementById('pseudoInp').value.trim();
+    const user = CM.currentUser();
+    const db = CM.getDB();
+    const idx = db.users.findIndex(u => Number(u.id) === Number(user.id));
+    if (idx === -1) return;
+    db.users[idx].pseudo = pseudo;
+    CM.saveDB(db);
+    document.getElementById('dispPseudo').textContent = pseudo;
+    document.getElementById('avatarInit').textContent = pseudo.charAt(0).toUpperCase();
+    const msg = document.getElementById('pMsg');
+    msg.textContent = 'Pseudo mis à jour.';
+    msg.className = 'mb-4 p-3 rounded-xl text-sm font-medium bg-green-50 text-reussite border border-green-200';
+    msg.classList.remove('hidden');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const user = CM.currentUser();
+    if (!user) { window.location.href = 'login.html'; return; }
+    CM.renderLayout('profile');
+    document.getElementById('avatarInit').textContent = user.pseudo.charAt(0).toUpperCase();
+    document.getElementById('dispPseudo').textContent = user.pseudo;
+    document.getElementById('dispEmail').textContent = user.email;
+    document.getElementById('dispRole').textContent = user.role;
+    document.getElementById('pseudoInp').value = user.pseudo;
+});
+</script>
+</body>
+</html>

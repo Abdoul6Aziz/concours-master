@@ -1,0 +1,17 @@
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Bloquer l'accès direct au dossier config/
+RewriteRule ^config/ - [F,L]
+
+# URLs sans extension .php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# Sécurité
+Options -Indexes
+<FilesMatch "(^\.env|\.(sql|ini|log)$)">
+    Require all denied
+</FilesMatch>

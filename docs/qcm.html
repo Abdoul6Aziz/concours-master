@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .score-ring { transition: stroke-dashoffset 1s ease; }
+        .results-enter { animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 py-6 px-4">
+    <div class="max-w-3xl mx-auto">
+        <div id="guestBanner" class="hidden mb-4 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-nuit">
+            <span><strong>Mode découverte (invité) :</strong> vous pouvez faire le QCM librement. Connectez-vous pour enregistrer votre score dans votre tableau de bord.</span>
+            <a id="guestSignupLink" href="login.html?mode=inscription" class="font-semibold text-elec hover:underline whitespace-nowrap">Créer un compte &rarr;</a>
+        </div>
+
+        <div id="matiereBar" class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <a href="concours.html" class="text-gray-500 hover:text-elec font-medium">&larr; Tous les concours</a>
+            <div class="flex items-center gap-2">
+                <label for="matiereSelect" class="text-gray-500 font-medium">Matière :</label>
+                <select id="matiereSelect" class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-nuit outline-none focus:border-elec"></select>
+            </div>
+        </div>
+
+        <div id="quizContainer">
+            <div class="cm-card p-4 sm:p-5 mb-5">
+                <div class="flex items-center justify-between gap-4 mb-3">
+                    <div>
+                        <h1 id="concoursTitle" class="text-lg font-bold text-nuit">QCM</h1>
+                        <p id="modeLabel" class="text-sm text-gray-500"></p>
+                    </div>
+                    <div class="text-right">
+                        <div id="questionCounter" class="text-sm font-semibold text-nuit"></div>
+                        <div id="timer" class="hidden text-lg font-bold text-red-500 tabular-nums mt-0.5"></div>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progressBar" class="progress-fill h-full bg-gradient-to-r from-elec to-violet rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="mb-5 overflow-x-auto pb-2">
+                <div id="pillsContainer" class="flex gap-2 min-w-max"></div>
+            </div>
+
+            <div id="questionCard" class="cm-card p-6 sm:p-8 mb-6 fade-in">
+                <div id="questionMeta" class="flex flex-wrap items-center gap-2 mb-3"></div>
+                <h2 id="questionText" class="text-lg sm:text-xl font-bold text-nuit mb-2 leading-relaxed"></h2>
+                <p id="multipleHint" class="hidden text-xs font-medium text-violet mb-4">Plusieurs réponses possibles — cochez vos choix puis validez.</p>
+                <div id="optionsContainer" class="space-y-3 mt-4"></div>
+                <div id="validateWrap" class="hidden mt-5">
+                    <button type="button" onclick="validateCurrentMultiple()" class="px-5 py-2.5 rounded-xl bg-violet hover:bg-purple-700 text-white text-sm font-semibold transition-all shadow-sm">
+                        Valider ma réponse
+                    </button>
+                </div>
+                <div id="feedback" class="hidden mt-6 p-4 rounded-xl border"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+                <button id="prevBtn" type="button" onclick="navigateQuestion(-1)" class="flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                    &larr; Précédent
+                </button>
+                <button id="finishBtn" type="button" onclick="finishQuiz(false)" class="hidden items-center gap-2 px-6 py-3 rounded-xl bg-reussite hover:bg-green-700 text-white text-sm font-semibold shadow-md">
+                    Terminer et corriger
+                </button>
+                <button id="nextBtn" type="button" onclick="navigateQuestion(1)" class="flex items-center gap-2 px-5 py-3 cm-btn-primary text-sm">
+                    Suivant &rarr;
+                </button>
+            </div>
+        </div>
+
+        <div id="resultsContainer" class="hidden"></div>
+    </div>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const CONCOURS_ID = Number(params.get('concours_id') || 1);
+const MATIERE_ID = Number(params.get('matiere_id') || 0);
+const MODE = ['apprentissage', 'entrainement', 'examen'].includes(params.get('mode')) ? params.get('mode') : 'entrainement';
+const REQ_N = Math.min(100, Math.max(1, Number(params.get('n') || 15)));
+const STORAGE_KEY = `cm_qcm_${CONCOURS_ID}_${MODE}_${MATIERE_ID}`;
+
+let questions = [];
+let currentIndex = 0;
+let answers = {};
+let liveFeedback = {};
+let timerInterval = null;
+let timeRemaining = 0;
+const startTime = Date.now();
+let quizFinished = false;
+
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function saveAnswers() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {}
+}
+
+function renderPills() {
+    const c = document.getElementById('pillsContainer');
+    c.innerHTML = '';
+    questions.forEach((q, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill w-9 h-9 rounded-lg text-xs font-semibold flex items-center justify-center border border-gray-200 bg-white text-gray-500 hover:border-elec';
+        b.textContent = i + 1;
+        if (i === currentIndex) b.classList.add('active');
+        else if (Array.isArray(answers[q.id]) && answers[q.id].length > 0) b.classList.add('answered');
+        b.onclick = () => { currentIndex = i; renderQuestion(); };
+        c.appendChild(b);
+    });
+}
+
+function renderQuestion() {
+    const q = questions[currentIndex];
+    if (!q) return;
+
+    document.getElementById('questionCounter').textContent = `Question ${currentIndex + 1}/${questions.length}`;
+    document.getElementById('progressBar').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+    const diffColors = { 1: 'bg-green-100 text-green-700', 2: 'bg-yellow-100 text-yellow-700', 3: 'bg-red-100 text-red-700' };
+    const diffLabel = { 1: 'Facile', 2: 'Moyen', 3: 'Difficile' };
+    let meta = `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold ${diffColors[q.difficulte] || diffColors[1]}">${diffLabel[q.difficulte] || 'Facile'}</span>`;
+    if (q.matiere_nom) meta += `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-elec">${CM.escapeHtml(q.matiere_nom)}</span>`;
+    document.getElementById('questionMeta').innerHTML = meta;
+
+    document.getElementById('questionText').textContent = q.enonce;
+    document.getElementById('multipleHint').classList.toggle('hidden', !q.multiple);
+
+    const optContainer = document.getElementById('optionsContainer');
+    optContainer.innerHTML = '';
+    const selected = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+    const fb = liveFeedback[q.id] || null;
+
+    q.options.forEach((opt, idx) => {
+        const isSel = selected.includes(opt.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl border-2 border-gray-200 text-sm font-medium text-nuit flex items-center gap-3';
+        btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+
+        const letter = document.createElement('span');
+        letter.className = 'w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 flex-shrink-0';
+        letter.textContent = String.fromCharCode(65 + idx);
+
+        const text = document.createElement('span');
+        text.className = 'flex-1';
+        text.textContent = opt.texte;
+
+        btn.appendChild(letter);
+        btn.appendChild(text);
+
+        if (fb) {
+            btn.classList.add('disabled');
+            if (fb.bonnes.includes(opt.id)) {
+                btn.classList.add('correct');
+                letter.className = 'w-8 h-8 rounded-lg bg-reussite flex items-center justify-center text-xs font-bold text-white flex-shrink-0';
+            } else if (isSel) {
+                btn.classList.add('incorrect');
+                letter.className = 'w-8 h-8 rounded-lg bg-red-500 flex items-center justify-center text-xs font-bold text-white flex-shrink-0';
+            }
+        } else {
+            if (isSel) {
+                btn.classList.add('selected');
+                letter.className = 'w-8 h-8 rounded-lg bg-elec flex items-center justify-center text-xs font-bold text-white flex-shrink-0';
+            }
+            btn.onclick = () => selectOption(q, opt.id);
+        }
+        optContainer.appendChild(btn);
+    });
+
+    document.getElementById('validateWrap').classList.toggle('hidden', !(MODE === 'apprentissage' && q.multiple && !fb && selected.length > 0));
+
+    const fbEl = document.getElementById('feedback');
+    if (MODE === 'apprentissage' && fb) {
+        fbEl.classList.remove('hidden');
+        fbEl.className = fb.correct ? 'mt-6 p-4 rounded-xl border bg-green-50 border-green-200' : 'mt-6 p-4 rounded-xl border bg-red-50 border-red-200';
+        fbEl.innerHTML = `<p class="font-semibold ${fb.correct ? 'text-reussite' : 'text-red-600'} mb-1">${fb.correct ? 'Bonne réponse !' : 'Réponse incorrecte'}</p>` +
+            (fb.explication ? `<p class="text-sm text-gray-600">${CM.escapeHtml(fb.explication)}</p>` : '');
+    } else {
+        fbEl.classList.add('hidden');
+    }
+
+    document.getElementById('prevBtn').disabled = currentIndex === 0;
+    const isLast = currentIndex === questions.length - 1;
+    document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+    document.getElementById('finishBtn').classList.toggle('hidden', !isLast);
+    document.getElementById('finishBtn').classList.toggle('flex', isLast);
+
+    renderPills();
+}
+
+function selectOption(q, optionId) {
+    if (liveFeedback[q.id]) return;
+    const cur = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+    const next = q.multiple
+        ? (cur.includes(optionId) ? cur.filter(x => x !== optionId) : [...cur, optionId])
+        : [optionId];
+    answers[q.id] = next;
+    saveAnswers();
+    if (MODE === 'apprentissage' && !q.multiple) {
+        liveFeedback[q.id] = CM.gradeQuestion(q.id, next);
+    }
+    renderQuestion();
+}
+
+function validateCurrentMultiple() {
+    const q = questions[currentIndex];
+    if (!q || liveFeedback[q.id]) return;
+    liveFeedback[q.id] = CM.gradeQuestion(q.id, answers[q.id] || []);
+    renderQuestion();
+}
+
+function navigateQuestion(dir) {
+    const idx = currentIndex + dir;
+    if (idx >= 0 && idx < questions.length) {
+        currentIndex = idx;
+        renderQuestion();
+    }
+}
+
+function finishQuiz(auto) {
+    if (quizFinished) return;
+    if (!auto) {
+        const done = questions.filter(q => Array.isArray(answers[q.id]) && answers[q.id].length > 0).length;
+        if (!confirm(`Vous avez répondu à ${done}/${questions.length} question(s). Terminer et corriger ?`)) return;
+    }
+    quizFinished = true;
+    if (timerInterval) clearInterval(timerInterval);
+
+    const fullAnswers = {};
+    questions.forEach(q => { fullAnswers[q.id] = Array.isArray(answers[q.id]) ? answers[q.id] : []; });
+    const dureeS = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+    const res = CM.submitAttempt(CONCOURS_ID, MODE, dureeS, fullAnswers);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+    document.getElementById('quizContainer').classList.add('hidden');
+    const container = document.getElementById('resultsContainer');
+    container.classList.remove('hidden');
+
+    const pct = res.total > 0 ? Math.round((res.score / res.total) * 100) : 0;
+    const circumference = 2 * Math.PI * 54;
+    const offset = circumference - (pct / 100) * circumference;
+    const color = pct >= 70 ? '#16A36A' : pct >= 50 ? '#f59e0b' : '#ef4444';
+
+    let html = `
+    <div class="results-enter">
+        <div class="cm-card p-8 text-center mb-6">
+            <h2 class="text-2xl font-extrabold text-nuit mb-6">Résultats du QCM</h2>
+            <div class="relative w-36 h-36 mx-auto mb-6">
+                <svg class="transform -rotate-90 w-36 h-36" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" stroke="#f3f4f6" stroke-width="8" fill="none"/>
+                    <circle cx="60" cy="60" r="54" stroke="${color}" stroke-width="8" fill="none" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" stroke-linecap="round" class="score-ring" id="scoreRing"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center"><span class="text-3xl font-extrabold text-nuit">${pct}%</span></div>
+            </div>
+            <p class="text-lg font-semibold text-nuit mb-1">${res.score} / ${res.total} réponses correctes</p>
+            <p class="text-sm text-gray-500 mb-6">Mode ${MODE.charAt(0).toUpperCase() + MODE.slice(1)} · Durée : ${dureeS} s</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="qcm.html?concours_id=${CONCOURS_ID}&mode=${MODE}&n=${res.total}" class="w-full sm:w-auto px-6 py-3 cm-btn-primary text-sm">Recommencer</a>
+                ${res.saved ? '<a href="dashboard.html" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-nuit text-white text-sm font-semibold">Mon tableau de bord</a>' : '<a href="login.html?mode=inscription" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-reussite text-white text-sm font-semibold">Créer un compte pour sauvegarder</a>'}
+                <a href="concours.html" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600">Autres concours</a>
+            </div>
+        </div>
+        <h3 class="text-lg font-bold text-nuit mb-4">Correction détaillée</h3>
+        <div class="space-y-4">`;
+
+    questions.forEach((q, i) => {
+        const d = res.details.find(x => Number(x.question_id) === Number(q.id)) || {};
+        const bonnes = (d.bonnes || []).map(Number);
+        const userSel = Array.isArray(answers[q.id]) ? answers[q.id].map(Number) : [];
+        const ok = Boolean(d.correct);
+        html += `
+        <div class="cm-card overflow-hidden ${ok ? 'border-green-200' : (userSel.length ? 'border-red-200' : '')}">
+            <div class="px-5 py-3 ${ok ? 'bg-green-50' : (userSel.length ? 'bg-red-50' : 'bg-gray-50')} flex items-center justify-between">
+                <span class="text-sm font-semibold text-nuit">Question ${i + 1}</span>
+                <span class="text-xs font-bold ${ok ? 'text-reussite' : (userSel.length ? 'text-red-500' : 'text-gray-400')}">${ok ? 'Correct' : (userSel.length ? 'Incorrect' : 'Non répondu')}</span>
+            </div>
+            <div class="px-5 py-4">
+                <p class="font-semibold text-nuit mb-3">${CM.escapeHtml(q.enonce)}</p>
+                <div class="space-y-2">
+                    ${q.options.map(o => {
+                        const isB = bonnes.includes(o.id);
+                        const isP = userSel.includes(o.id);
+                        const cls = isB ? 'border-green-200 bg-green-50 font-medium' : (isP ? 'border-red-200 bg-red-50 text-red-700' : 'border-gray-100');
+                        const lbl = isB ? '<span class="text-xs font-semibold text-reussite ml-auto">Bonne réponse</span>' : (isP ? '<span class="text-xs font-semibold text-red-500 ml-auto">Votre choix</span>' : '');
+                        return `<div class="flex items-center gap-2 px-3 py-2 rounded-lg border ${cls} text-sm"><span>${CM.escapeHtml(o.texte)}</span>${lbl}</div>`;
+                    }).join('')}
+                </div>
+                ${d.explication ? `<div class="mt-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-sm text-gray-700"><strong class="text-elec">Explication :</strong> ${CM.escapeHtml(d.explication)}</div>` : ''}
+            </div>
+        </div>`;
+    });
+
+    html += '</div></div>';
+    container.innerHTML = html;
+    setTimeout(() => {
+        const ring = document.getElementById('scoreRing');
+        if (ring) ring.style.strokeDashoffset = offset;
+    }, 80);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    CM.renderLayout('qcm');
+    const user = CM.currentUser();
+    if (!user) {
+        document.getElementById('guestBanner').classList.remove('hidden');
+    }
+
+    const db = CM.getDB();
+    const concours = db.concours.find(c => Number(c.id) === CONCOURS_ID && Number(c.publie) === 1);
+    if (!concours) {
+        window.location.href = 'concours.html';
+        return;
+    }
+
+    document.title = concours.nom + ' — QCM — Concours Master';
+    document.getElementById('concoursTitle').textContent = concours.nom;
+    const modeColor = MODE === 'apprentissage' ? 'text-elec' : (MODE === 'examen' ? 'text-reussite' : 'text-violet');
+    document.getElementById('modeLabel').innerHTML = `Mode : <span class="font-semibold ${modeColor}">${MODE.charAt(0).toUpperCase() + MODE.slice(1)}</span>`;
+
+    const mats = db.matieres.filter(m => Number(m.concours_id) === CONCOURS_ID);
+    const matSel = document.getElementById('matiereSelect');
+    matSel.innerHTML = '<option value="0">Toutes les matières</option>' +
+        mats.map(m => `<option value="${m.id}" ${Number(m.id) === MATIERE_ID ? 'selected' : ''}>${CM.escapeHtml(m.nom)}</option>`).join('');
+    matSel.onchange = () => {
+        window.location.href = `qcm.html?concours_id=${CONCOURS_ID}&mode=${MODE}&n=${REQ_N}&matiere_id=${matSel.value}`;
+    };
+
+    const matMap = Object.fromEntries(mats.map(m => [Number(m.id), m.nom]));
+    const pool = db.questions.filter(q =>
+        Number(q.concours_id) === CONCOURS_ID &&
+        Number(q.publie) === 1 &&
+        (MATIERE_ID === 0 || Number(q.matiere_id) === MATIERE_ID)
+    );
+
+    questions = shuffle(pool).slice(0, REQ_N).map(q => ({
+        id: Number(q.id),
+        enonce: q.enonce,
+        multiple: Boolean(Number(q.multiple)),
+        difficulte: Number(q.difficulte || 1),
+        matiere_nom: matMap[Number(q.matiere_id)] || '',
+        options: shuffle(db.options.filter(o => Number(o.question_id) === Number(q.id))).map(o => ({ id: Number(o.id), texte: o.texte }))
+    }));
+
+    if (questions.length === 0) {
+        document.getElementById('quizContainer').innerHTML = '<div class="cm-card p-12 text-center"><h2 class="text-xl font-bold mb-2">Aucune question disponible</h2><p class="text-gray-500 text-sm mb-6">Aucune question publiée pour cette sélection.</p><a href="concours.html" class="px-6 py-3 cm-btn-primary text-sm">Retour aux concours</a></div>';
+        return;
+    }
+
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) answers = JSON.parse(saved) || {};
+    } catch (e) {}
+
+    renderQuestion();
+
+    if (MODE === 'examen') {
+        timeRemaining = questions.length * 60;
+        const timerEl = document.getElementById('timer');
+        timerEl.classList.remove('hidden');
+        const updateTimer = () => {
+            const safe = Math.max(0, timeRemaining);
+            timerEl.textContent = String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
+        };
+        updateTimer();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimer();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz(true);
+            }
+        }, 1000);
+    }
+});
+</script>
+</body>
+</html>

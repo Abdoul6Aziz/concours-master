@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <div class="hero-gradient rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <p class="text-blue-200 text-sm font-medium mb-1">Espace candidat</p>
+                <h1 id="welcomeTitle" class="text-2xl sm:text-3xl font-extrabold">Bonjour</h1>
+                <p class="text-gray-200 text-sm mt-1">Suivez vos progrès et continuez votre entraînement vers la réussite.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a id="adminShortcut" href="admin.html" class="hidden px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold border border-white/20">Espace Administration</a>
+                <a href="concours.html" class="px-5 py-3 cm-btn-primary text-sm shadow-md">Lancer un QCM</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="cm-card p-5 sm:p-6"><p class="text-xs sm:text-sm text-gray-500 font-medium">QCM réalisés</p><p id="kpiCount" class="text-2xl sm:text-3xl font-extrabold text-nuit mt-2">0</p></div>
+            <div class="cm-card p-5 sm:p-6"><p class="text-xs sm:text-sm text-gray-500 font-medium">Score moyen</p><p id="kpiAvg" class="text-2xl sm:text-3xl font-extrabold text-elec mt-2">—</p></div>
+            <div class="cm-card p-5 sm:p-6"><p class="text-xs sm:text-sm text-gray-500 font-medium">Meilleur score</p><p id="kpiBest" class="text-2xl sm:text-3xl font-extrabold text-reussite mt-2">—</p></div>
+            <div class="cm-card p-5 sm:p-6"><p class="text-xs sm:text-sm text-gray-500 font-medium">Questions traitées</p><p id="kpiQ" class="text-2xl sm:text-3xl font-extrabold text-violet mt-2">0</p></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 cm-card p-6">
+                <h2 class="text-lg font-bold text-nuit">Évolution des scores</h2>
+                <p class="text-xs text-gray-500 mb-6">Vos 10 dernières tentatives</p>
+                <div id="chartArea"></div>
+            </div>
+            <div class="cm-card p-6 flex flex-col">
+                <h2 class="text-lg font-bold text-nuit mb-1">Démarrage rapide</h2>
+                <p class="text-xs text-gray-500 mb-4">Concours prêts pour l'entraînement</p>
+                <div id="quickConcours" class="space-y-3 flex-1"></div>
+                <a href="concours.html" class="mt-4 block text-center text-sm font-semibold text-elec hover:underline">Voir tous les concours &rarr;</a>
+            </div>
+        </div>
+
+        <div class="cm-card overflow-hidden">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-bold text-nuit">Historique des tentatives</h2>
+                <p class="text-xs text-gray-500">Détail de vos dernières sessions</p>
+            </div>
+            <div id="historyArea"></div>
+        </div>
+    </div>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const user = CM.currentUser();
+    if (!user) {
+        window.location.href = 'login.html';
+        return;
+    }
+    CM.renderLayout('dashboard');
+    document.getElementById('welcomeTitle').textContent = 'Bonjour, ' + user.pseudo;
+    if (CM.isAdmin(user)) document.getElementById('adminShortcut').classList.remove('hidden');
+
+    const db = CM.getDB();
+    const attempts = db.attempts.filter(a => Number(a.user_id) === Number(user.id) && a.total > 0);
+    const cMap = Object.fromEntries(db.concours.map(c => [Number(c.id), c.nom]));
+
+    let sumPct = 0, bestPct = 0, totalQ = 0;
+    attempts.forEach(a => {
+        const pct = (a.score / a.total) * 100;
+        sumPct += pct;
+        if (pct > bestPct) bestPct = pct;
+        totalQ += Number(a.total);
+    });
+
+    document.getElementById('kpiCount').textContent = attempts.length;
+    document.getElementById('kpiAvg').textContent = attempts.length ? (sumPct / attempts.length).toFixed(1) + ' %' : '—';
+    document.getElementById('kpiBest').textContent = attempts.length ? bestPct.toFixed(1) + ' %' : '—';
+    document.getElementById('kpiQ').textContent = totalQ;
+
+    const chartEl = document.getElementById('chartArea');
+    if (attempts.length === 0) {
+        chartEl.innerHTML = '<div class="py-12 text-center text-sm text-gray-400">Réalisez votre premier QCM pour visualiser votre courbe de progression.</div>';
+    } else {
+        const recent = [...attempts].slice(0, 10).reverse();
+        chartEl.innerHTML = `<div class="flex items-end gap-2 sm:gap-4 h-44 pt-4 pb-2 px-2 border-b border-gray-100">${recent.map(a => {
+            const p = Math.round((a.score / a.total) * 100);
+            const col = p >= 70 ? 'bg-reussite' : (p >= 50 ? 'bg-elec' : 'bg-amber-500');
+            return `<div class="flex-1 flex flex-col items-center h-full justify-end"><span class="text-[11px] font-bold text-gray-600 mb-1">${p}%</span><div class="w-full max-w-[38px] ${col} rounded-t-lg" style="height:${Math.max(8, p)}%"></div></div>`;
+        }).join('')}</div>`;
+    }
+
+    const quick = db.concours.filter(c => Number(c.publie) === 1).slice(0, 4);
+    document.getElementById('quickConcours').innerHTML = quick.map(c => `
+        <div class="p-3.5 rounded-xl border border-gray-100">
+            <h3 class="text-sm font-bold text-nuit mb-2">${CM.escapeHtml(c.nom)}</h3>
+            <div class="flex gap-2">
+                <a href="qcm.html?concours_id=${c.id}&mode=apprentissage&n=10" class="flex-1 text-center py-1.5 rounded-lg bg-blue-50 text-elec text-xs font-semibold hover:bg-elec hover:text-white transition-colors">Apprendre</a>
+                <a href="qcm.html?concours_id=${c.id}&mode=examen&n=20" class="flex-1 text-center py-1.5 rounded-lg bg-green-50 text-reussite text-xs font-semibold hover:bg-reussite hover:text-white transition-colors">Examen</a>
+            </div>
+        </div>
+    `).join('');
+
+    const histEl = document.getElementById('historyArea');
+    if (attempts.length === 0) {
+        histEl.innerHTML = '<div class="p-10 text-center text-sm text-gray-500">Aucune tentative pour l\'instant.</div>';
+    } else {
+        histEl.innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead><tr class="bg-clair text-xs uppercase text-gray-500 font-semibold"><th class="px-6 py-3">Concours</th><th class="px-6 py-3">Mode</th><th class="px-6 py-3">Score</th><th class="px-6 py-3">Réussite</th><th class="px-6 py-3">Date</th></tr></thead>
+                <tbody class="divide-y divide-gray-100">
+                    ${attempts.map(a => {
+                        const p = Math.round((a.score / a.total) * 100);
+                        return `<tr><td class="px-6 py-3.5 font-semibold text-nuit">${CM.escapeHtml(cMap[Number(a.concours_id)] || 'Concours')}</td><td class="px-6 py-3.5">${CM.escapeHtml(a.mode)}</td><td class="px-6 py-3.5 font-bold">${a.score}/${a.total}</td><td class="px-6 py-3.5 font-semibold text-elec">${p}%</td><td class="px-6 py-3.5 text-gray-500">${CM.formatDate(a.created_at)}</td></tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>`;
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Concours Master — Préparez vos concours au Burkina Faso avec des QCM corrigés, examens blancs et guides pratiques.">
+    <title>Accueil — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1">
+    <!-- Hero -->
+    <section class="hero-gradient relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 bg-white/10 text-white/90 text-sm font-medium px-4 py-2 rounded-full mb-8 border border-white/10">
+                    <span class="w-2 h-2 bg-reussite rounded-full animate-pulse"></span>
+                    Plateforme de préparation aux concours du Burkina Faso
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
+                    Préparez votre concours,
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-violet">
+                        question après question.
+                    </span>
+                </h1>
+
+                <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                    Entraînez-vous avec des QCM ciblés, passez des examens blancs chronométrés et consultez nos guides pratiques pour maximiser vos chances de réussite.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="concours.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-elec hover:bg-blue-600 text-white font-semibold px-8 py-4 rounded-2xl text-lg shadow-lg transition-all">
+                        Commencer gratuitement
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </a>
+                    <a href="articles.html" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 glass-card text-white font-semibold px-8 py-4 rounded-2xl text-lg hover:bg-white/10 transition-all">
+                        Lire nos articles &amp; conseils
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="bg-white border-b border-gray-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-3 gap-4 sm:gap-8 text-center">
+                <div>
+                    <p id="statQ" class="text-2xl sm:text-4xl font-extrabold text-nuit">—</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1 font-medium">Questions publiées</p>
+                </div>
+                <div>
+                    <p id="statC" class="text-2xl sm:text-4xl font-extrabold text-elec">—</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1 font-medium">Concours disponibles</p>
+                </div>
+                <div>
+                    <p id="statA" class="text-2xl sm:text-4xl font-extrabold text-violet">—</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1 font-medium">Articles &amp; Fiches</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="bg-clair py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-nuit mb-3">Tout pour réussir vos concours</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto text-base sm:text-lg">Des outils pensés pour une préparation efficace et accessible partout.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <div class="cm-card cm-card-hover p-8">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-elec flex items-center justify-center mb-5 font-bold text-xl">1</div>
+                    <h3 class="text-xl font-bold text-nuit mb-2">QCM en 3 modes</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Apprentissage avec correction immédiate, entraînement libre ou examen blanc chronométré.</p>
+                </div>
+                <div class="cm-card cm-card-hover p-8">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-violet flex items-center justify-center mb-5 font-bold text-xl">2</div>
+                    <h3 class="text-xl font-bold text-nuit mb-2">Examens blancs chronométrés</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Simulez les conditions réelles avec compte à rebours et soumission automatique.</p>
+                </div>
+                <div class="cm-card cm-card-hover p-8">
+                    <div class="w-12 h-12 rounded-2xl bg-green-50 text-reussite flex items-center justify-center mb-5 font-bold text-xl">3</div>
+                    <h3 class="text-xl font-bold text-nuit mb-2">Suivi de progression</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Consultez votre score moyen, votre historique et identifiez les matières à renforcer.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="comment-ca-marche" class="bg-white py-16 sm:py-20 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-nuit mb-3">Comment ça marche ?</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto text-base sm:text-lg">Trois étapes simples pour démarrer dès maintenant.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-elec text-white flex items-center justify-center text-xl font-extrabold mx-auto mb-4 shadow-md">1</div>
+                    <h3 class="text-lg font-bold text-nuit mb-2">Choisissez un concours</h3>
+                    <p class="text-sm text-gray-500">ENAM, Douanes... sélectionnez votre filière et votre matière.</p>
+                </div>
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-violet text-white flex items-center justify-center text-xl font-extrabold mx-auto mb-4 shadow-md">2</div>
+                    <h3 class="text-lg font-bold text-nuit mb-2">Entraînez-vous</h3>
+                    <p class="text-sm text-gray-500">Testez vos connaissances immédiatement, même sans créer de compte.</p>
+                </div>
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-reussite text-white flex items-center justify-center text-xl font-extrabold mx-auto mb-4 shadow-md">3</div>
+                    <h3 class="text-lg font-bold text-nuit mb-2">Progressez</h3>
+                    <p class="text-sm text-gray-500">Lisez nos fiches de révision et suivez votre score moyen au fil des jours.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest Articles -->
+    <section class="bg-clair py-16 sm:py-20 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-elec text-xs font-semibold mb-2">Guides &amp; Fiches pratiques</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-nuit">Articles &amp; Conseils pour réussir</h2>
+                </div>
+                <a href="articles.html" class="text-sm font-semibold text-elec hover:underline">Tous les articles &rarr;</a>
+            </div>
+            <div id="homeArticlesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="hero-gradient py-16 sm:py-20 text-center">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-4">Prêt à commencer votre préparation ?</h2>
+            <p class="text-base sm:text-lg text-gray-300 mb-8 max-w-2xl mx-auto">Accédez gratuitement aux QCM et enregistrez vos résultats en créant votre compte candidat.</p>
+            <a href="login.html?mode=inscription" class="inline-flex items-center gap-2 bg-white text-nuit font-bold px-8 py-4 rounded-2xl text-base sm:text-lg hover:bg-gray-100 transition-all shadow-lg">
+                Créer mon compte gratuit
+            </a>
+        </div>
+    </section>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    CM.renderLayout('index');
+    const db = CM.getDB();
+    document.getElementById('statQ').textContent = db.questions.filter(q => Number(q.publie) === 1).length;
+    document.getElementById('statC').textContent = db.concours.filter(c => Number(c.publie) === 1).length;
+    document.getElementById('statA').textContent = db.articles.filter(a => Number(a.publie) === 1).length;
+
+    const latest = db.articles.filter(a => Number(a.publie) === 1).slice(0, 3);
+    const grid = document.getElementById('homeArticlesGrid');
+    grid.innerHTML = latest.map(art => `
+        <article class="cm-card cm-card-hover p-6 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-elec text-xs font-semibold">${CM.escapeHtml(art.categorie)}</span>
+                <span class="text-xs text-gray-400">${Number(art.temps_lecture)} min</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-nuit mb-2 leading-snug">
+                <a href="article.html?slug=${encodeURIComponent(art.slug)}" class="hover:text-elec transition-colors">${CM.escapeHtml(art.titre)}</a>
+            </h3>
+            <p class="text-sm text-gray-600 leading-relaxed flex-1 mb-4">${CM.escapeHtml(art.resume)}</p>
+            <a href="article.html?slug=${encodeURIComponent(art.slug)}" class="text-xs font-semibold text-elec hover:underline">Lire l'article &rarr;</a>
+        </article>
+    `).join('');
+});
+</script>
+</body>
+</html>

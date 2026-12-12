@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 py-8 sm:py-12 px-4">
+    <div id="articleRoot" class="max-w-4xl mx-auto"></div>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+function copyArticleLink(btn) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            const old = btn.textContent;
+            btn.textContent = 'Lien copié !';
+            setTimeout(() => { btn.textContent = old; }, 2000);
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    CM.renderLayout('article');
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug') || '';
+    const id = Number(params.get('id') || 0);
+    const db = CM.getDB();
+
+    const art = db.articles.find(a => Number(a.publie) === 1 && ((slug && a.slug === slug) || (id && Number(a.id) === id)))
+        || db.articles.find(a => Number(a.publie) === 1);
+
+    const root = document.getElementById('articleRoot');
+    if (!art) {
+        root.innerHTML = '<div class="cm-card p-12 text-center"><h1 class="text-xl font-bold mb-2">Article introuvable</h1><a href="articles.html" class="text-elec font-semibold hover:underline">Retour aux articles</a></div>';
+        return;
+    }
+
+    document.title = art.titre + ' — Concours Master';
+    const related = db.articles.filter(a => Number(a.publie) === 1 && Number(a.id) !== Number(art.id)).slice(0, 3);
+
+    root.innerHTML = `
+        <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-6" aria-label="Fil d'Ariane">
+            <a href="index.html" class="hover:text-elec">Accueil</a>
+            <span>/</span>
+            <a href="articles.html" class="hover:text-elec">Articles &amp; Conseils</a>
+            <span>/</span>
+            <span class="text-nuit font-medium truncate">${CM.escapeHtml(art.categorie)}</span>
+        </nav>
+
+        <article class="cm-card overflow-hidden">
+            <div class="p-6 sm:p-10 lg:p-12">
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                    <span class="px-3 py-1 rounded-lg bg-blue-50 text-elec border border-blue-100 text-xs font-semibold">${CM.escapeHtml(art.categorie)}</span>
+                    <span class="text-xs text-gray-500 font-medium">${Number(art.temps_lecture)} min de lecture</span>
+                    <span class="text-xs text-gray-400">·</span>
+                    <span class="text-xs text-gray-500">Publié le ${CM.formatDate(art.created_at)}</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-nuit leading-tight mb-4">${CM.escapeHtml(art.titre)}</h1>
+                <p class="text-base sm:text-lg text-gray-600 leading-relaxed mb-6 pb-6 border-b border-gray-100">${CM.escapeHtml(art.resume)}</p>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-8 text-xs text-gray-500">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-nuit text-white flex items-center justify-center font-bold text-xs">${CM.escapeHtml((art.auteur || 'C').charAt(0).toUpperCase())}</div>
+                        <span>Par <strong class="text-nuit">${CM.escapeHtml(art.auteur)}</strong></span>
+                    </div>
+                    <button type="button" onclick="copyArticleLink(this)" class="px-3.5 py-1.5 rounded-lg border border-gray-200 hover:border-elec text-gray-600 hover:text-elec font-medium transition-colors">Copier le lien</button>
+                </div>
+
+                <div class="article-prose max-w-none">${art.contenu}</div>
+
+                <div class="mt-10 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-nuit to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold mb-1">Passez de la théorie à la pratique</h2>
+                        <p class="text-sm text-gray-300">Testez immédiatement vos connaissances avec nos QCM corrigés et examens blancs.</p>
+                    </div>
+                    <a href="concours.html" class="px-5 py-3 rounded-xl bg-elec hover:bg-blue-600 text-white text-sm font-semibold text-center whitespace-nowrap transition-colors">Accéder aux QCM &rarr;</a>
+                </div>
+            </div>
+        </article>
+
+        ${related.length ? `
+        <div class="mt-10">
+            <h2 class="text-xl font-bold text-nuit mb-4">À lire également</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                ${related.map(r => `
+                <a href="article.html?slug=${encodeURIComponent(r.slug)}" class="cm-card cm-card-hover p-5 block">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-elec text-xs font-semibold mb-2">${CM.escapeHtml(r.categorie)}</span>
+                    <h3 class="font-bold text-nuit text-sm leading-snug mb-2">${CM.escapeHtml(r.titre)}</h3>
+                    <p class="text-xs text-gray-400">${Number(r.temps_lecture)} min · ${CM.formatDate(r.created_at)}</p>
+                </a>`).join('')}
+            </div>
+        </div>` : ''}
+    `;
+});
+</script>
+</body>
+</html>

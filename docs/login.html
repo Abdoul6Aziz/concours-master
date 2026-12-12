@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion &amp; Inscription — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 flex items-center justify-center py-12 px-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-6">
+            <a href="index.html" class="inline-flex items-center gap-2">
+                <span class="text-3xl">🎓</span>
+                <span class="text-2xl font-bold text-nuit">Concours <span class="text-elec">Master</span></span>
+            </a>
+            <p class="text-sm text-gray-500 mt-1">Accédez à votre espace candidat ou administration</p>
+        </div>
+
+        <div class="cm-card overflow-hidden">
+            <div class="flex border-b border-gray-100">
+                <button id="tabLogin" type="button" onclick="switchTab('login')" class="flex-1 py-4 text-sm font-semibold border-b-2 border-elec text-elec">Se connecter</button>
+                <button id="tabRegister" type="button" onclick="switchTab('register')" class="flex-1 py-4 text-sm font-semibold border-b-2 border-transparent text-gray-400">Créer un compte</button>
+            </div>
+
+            <div id="msgBox" class="hidden px-6 pt-4">
+                <div id="msgContent" class="p-3.5 rounded-xl text-sm font-medium"></div>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-4">
+                <div>
+                    <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-1">Adresse e-mail</label>
+                    <input id="loginEmail" type="email" required placeholder="votre@email.com" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                    <input id="loginPassword" type="password" required placeholder="••••••••" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <button type="submit" class="w-full py-3.5 cm-btn-primary text-sm">Se connecter</button>
+                <p class="text-xs text-gray-500 text-center">
+                    Pas encore de compte ? Créez le vôtre dans l'onglet <strong>Créer un compte</strong> (vos données restent locales dans votre navigateur).
+                </p>
+            </form>
+
+            <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-6 sm:p-8 space-y-4">
+                <div>
+                    <label for="regPseudo" class="block text-sm font-medium text-gray-700 mb-1">Pseudonyme</label>
+                    <input id="regPseudo" type="text" required minlength="2" placeholder="Votre pseudo" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="regEmail" class="block text-sm font-medium text-gray-700 mb-1">Adresse e-mail</label>
+                    <input id="regEmail" type="email" required placeholder="votre@email.com" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="regPwd" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe (8 caractères min.)</label>
+                    <input id="regPwd" type="password" required minlength="8" placeholder="Minimum 8 caractères" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="regConfirm" class="block text-sm font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
+                    <input id="regConfirm" type="password" required minlength="8" placeholder="Retapez le mot de passe" class="cm-input px-4 py-3 text-sm">
+                </div>
+                <button type="submit" class="w-full py-3.5 cm-btn-primary text-sm">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+function showMsg(text, ok) {
+    const box = document.getElementById('msgBox');
+    const c = document.getElementById('msgContent');
+    box.classList.remove('hidden');
+    c.textContent = text;
+    c.className = ok
+        ? 'p-3.5 rounded-xl text-sm font-medium bg-green-50 text-reussite border border-green-200'
+        : 'p-3.5 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200';
+}
+
+function switchTab(tab) {
+    document.getElementById('msgBox').classList.add('hidden');
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLogin').className = 'flex-1 py-4 text-sm font-semibold border-b-2 ' + (isLogin ? 'border-elec text-elec' : 'border-transparent text-gray-400');
+    document.getElementById('tabRegister').className = 'flex-1 py-4 text-sm font-semibold border-b-2 ' + (!isLogin ? 'border-elec text-elec' : 'border-transparent text-gray-400');
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const res = await CM.login(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+    if (!res.success) return showMsg(res.message, false);
+    showMsg('Connexion réussie ! Redirection...', true);
+    const target = CM.isAdmin(res.user) ? 'admin.html' : 'dashboard.html';
+    setTimeout(() => window.location.href = target, 500);
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    const pwd = document.getElementById('regPwd').value;
+    const conf = document.getElementById('regConfirm').value;
+    if (pwd !== conf) return showMsg('Les mots de passe ne correspondent pas.', false);
+    const res = await CM.register(document.getElementById('regPseudo').value, document.getElementById('regEmail').value, pwd);
+    if (!res.success) return showMsg(res.message, false);
+    showMsg('Compte créé ! Redirection...', true);
+    setTimeout(() => window.location.href = 'dashboard.html', 500);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    CM.renderLayout('login');
+    if (CM.currentUser()) {
+        window.location.href = 'dashboard.html';
+        return;
+    }
+    if (new URLSearchParams(window.location.search).get('mode') === 'inscription') {
+        switchTab('register');
+    }
+});
+</script>
+</body>
+</html>

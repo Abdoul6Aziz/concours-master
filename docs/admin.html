@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration — Concours Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { nuit: '#101B35', elec: '#3563F6', violet: '#7657F6', clair: '#F5F7FB', reussite: '#16A36A' }, fontFamily: { inter: ['Inter', 'sans-serif'] } } } };</script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>.admin-tab.active { background-color: #3563F6; color: #ffffff; }</style>
+</head>
+<body class="bg-clair font-inter text-nuit min-h-screen flex flex-col">
+<div id="cm-header"></div>
+
+<main class="flex-1 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-6">
+        <div class="hero-gradient rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">Administration Concours Master</h1>
+                <p class="text-gray-300 text-sm mt-1">Gérez concours, questions QCM, articles et utilisateurs.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="resetDemo()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold">Réinitialiser démo</button>
+                <a href="index.html" class="px-4 py-2.5 rounded-xl bg-elec hover:bg-blue-600 text-sm font-semibold">Voir le site</a>
+            </div>
+        </div>
+
+        <div class="cm-card p-2 flex flex-wrap gap-2">
+            <button type="button" onclick="switchTab('overview')" id="tab-overview" class="admin-tab active px-4 py-2.5 rounded-xl text-sm font-semibold">Vue d'ensemble</button>
+            <button type="button" onclick="switchTab('concours')" id="tab-concours" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600">Concours</button>
+            <button type="button" onclick="switchTab('questions')" id="tab-questions" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600">Questions QCM</button>
+            <button type="button" onclick="switchTab('articles')" id="tab-articles" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600">Articles &amp; Guides</button>
+            <button type="button" onclick="switchTab('users')" id="tab-users" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600">Utilisateurs</button>
+        </div>
+
+        <!-- Overview -->
+        <div id="panel-overview" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="cm-card p-5"><p class="text-xs text-gray-500">Utilisateurs</p><p id="sUsers" class="text-3xl font-extrabold mt-2">0</p></div>
+            <div class="cm-card p-5"><p class="text-xs text-gray-500">Concours</p><p id="sConcours" class="text-3xl font-extrabold text-elec mt-2">0</p></div>
+            <div class="cm-card p-5"><p class="text-xs text-gray-500">Questions</p><p id="sQuestions" class="text-3xl font-extrabold text-violet mt-2">0</p></div>
+            <div class="cm-card p-5"><p class="text-xs text-gray-500">Articles</p><p id="sArticles" class="text-3xl font-extrabold text-reussite mt-2">0</p></div>
+        </div>
+
+        <!-- Concours -->
+        <div id="panel-concours" class="hidden space-y-4">
+            <div class="flex justify-between items-center"><h2 class="text-lg font-bold">Concours</h2><button type="button" onclick="openConcoursModal()" class="px-4 py-2.5 cm-btn-primary text-sm">+ Ajouter</button></div>
+            <div class="cm-card overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-clair text-xs uppercase text-gray-500"><tr><th class="px-5 py-3">Nom</th><th class="px-5 py-3">Domaine</th><th class="px-5 py-3">Questions</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3 text-right">Actions</th></tr></thead><tbody id="concoursBody" class="divide-y divide-gray-100"></tbody></table></div>
+        </div>
+
+        <!-- Questions -->
+        <div id="panel-questions" class="hidden space-y-4">
+            <div class="flex flex-wrap gap-3 justify-between items-center">
+                <select id="qFilter" onchange="renderQuestions()" class="cm-input px-3.5 py-2 text-sm sm:w-64"><option value="0">Tous les concours</option></select>
+                <button type="button" onclick="openQuestionModal()" class="px-4 py-2.5 cm-btn-primary text-sm">+ Ajouter une question</button>
+            </div>
+            <div class="cm-card overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-clair text-xs uppercase text-gray-500"><tr><th class="px-5 py-3">Énoncé</th><th class="px-5 py-3">Type</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3 text-right">Actions</th></tr></thead><tbody id="questionsBody" class="divide-y divide-gray-100"></tbody></table></div>
+        </div>
+
+        <!-- Articles -->
+        <div id="panel-articles" class="hidden space-y-4">
+            <div class="flex justify-between items-center"><h2 class="text-lg font-bold">Articles &amp; Guides</h2><button type="button" onclick="openArticleModal()" class="px-4 py-2.5 cm-btn-primary text-sm">+ Nouvel article</button></div>
+            <div class="cm-card overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-clair text-xs uppercase text-gray-500"><tr><th class="px-5 py-3">Titre</th><th class="px-5 py-3">Catégorie</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3 text-right">Actions</th></tr></thead><tbody id="articlesBody" class="divide-y divide-gray-100"></tbody></table></div>
+        </div>
+
+        <!-- Users -->
+        <div id="panel-users" class="hidden cm-card overflow-x-auto">
+            <table class="w-full text-left text-sm"><thead class="bg-clair text-xs uppercase text-gray-500"><tr><th class="px-5 py-3">Pseudo</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Rôle</th><th class="px-5 py-3 text-right">Actions</th></tr></thead><tbody id="usersBody" class="divide-y divide-gray-100"></tbody></table>
+        </div>
+    </div>
+</main>
+
+<!-- Modals -->
+<div id="concoursModal" class="hidden fixed inset-0 z-50 bg-nuit/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4"><h3 class="text-lg font-bold">Concours</h3><form onsubmit="saveConcours(event)" class="space-y-3"><input type="hidden" id="cId"><input id="cNom" required placeholder="Nom" class="cm-input px-3.5 py-2.5 text-sm"><input id="cDom" placeholder="Domaine" class="cm-input px-3.5 py-2.5 text-sm"><textarea id="cDesc" rows="3" placeholder="Description" class="cm-input px-3.5 py-2.5 text-sm"></textarea><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="cPub" checked> Publié</label><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('concoursModal')" class="px-4 py-2 rounded-xl border text-sm">Annuler</button><button type="submit" class="px-4 py-2 cm-btn-primary text-sm">Enregistrer</button></div></form></div></div>
+
+<div id="questionModal" class="hidden fixed inset-0 z-50 bg-nuit/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"><h3 class="text-lg font-bold">Question QCM</h3><form onsubmit="saveQuestion(event)" class="space-y-3"><input type="hidden" id="qId"><select id="qConcours" class="cm-input px-3.5 py-2.5 text-sm"></select><textarea id="qEnonce" required rows="2" placeholder="Énoncé" class="cm-input px-3.5 py-2.5 text-sm"></textarea><div id="qOpts" class="space-y-2"></div><textarea id="qExp" rows="2" placeholder="Explication" class="cm-input px-3.5 py-2.5 text-sm"></textarea><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="qPub" checked> Publiée</label><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('questionModal')" class="px-4 py-2 rounded-xl border text-sm">Annuler</button><button type="submit" class="px-4 py-2 cm-btn-primary text-sm">Enregistrer</button></div></form></div></div>
+
+<div id="articleModal" class="hidden fixed inset-0 z-50 bg-nuit/50 flex items-center justify-center p-4"><div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"><h3 class="text-lg font-bold">Article</h3><form onsubmit="saveArticle(event)" class="space-y-3"><input type="hidden" id="aId"><input id="aTitre" required placeholder="Titre" class="cm-input px-3.5 py-2.5 text-sm"><select id="aCat" class="cm-input px-3.5 py-2.5 text-sm"><option>Guides Concours</option><option>Fiches de révision</option><option>Méthodologie</option><option>Stratégie QCM</option></select><textarea id="aRes" required rows="2" placeholder="Résumé" class="cm-input px-3.5 py-2.5 text-sm"></textarea><textarea id="aCont" required rows="5" placeholder="Contenu HTML (<p>...</p>)" class="cm-input px-3.5 py-2.5 text-sm font-mono"></textarea><label class="flex items-center gap-2 text-sm"><input type="checkbox" id="aPub" checked> Publié</label><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('articleModal')" class="px-4 py-2 rounded-xl border text-sm">Annuler</button><button type="submit" class="px-4 py-2 cm-btn-primary text-sm">Enregistrer</button></div></form></div></div>
+
+<div id="cm-footer"></div>
+
+<script src="assets/js/seed-data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function resetDemo() { if (confirm('Réinitialiser toutes les données aux valeurs initiales ?')) { CM.resetDB(); location.reload(); } }
+
+function switchTab(t) {
+    ['overview', 'concours', 'questions', 'articles', 'users'].forEach(x => {
+        document.getElementById('panel-' + x).classList.toggle('hidden', x !== t);
+        const btn = document.getElementById('tab-' + x);
+        btn.classList.toggle('active', x === t);
+        btn.classList.toggle('text-gray-600', x !== t);
+    });
+    renderAll();
+}
+
+function renderAll() {
+    const db = CM.getDB();
+    document.getElementById('sUsers').textContent = db.users.length;
+    document.getElementById('sConcours').textContent = db.concours.length;
+    document.getElementById('sQuestions').textContent = db.questions.length;
+    document.getElementById('sArticles').textContent = db.articles.length;
+
+    document.getElementById('concoursBody').innerHTML = db.concours.map(c => {
+        const qCount = db.questions.filter(q => Number(q.concours_id) === Number(c.id)).length;
+        return `<tr><td class="px-5 py-3.5 font-semibold">${CM.escapeHtml(c.nom)}</td><td class="px-5 py-3.5 text-gray-500">${CM.escapeHtml(c.domaine || '—')}</td><td class="px-5 py-3.5">${qCount}</td><td class="px-5 py-3.5">${Number(c.publie) ? 'Publié' : 'Brouillon'}</td><td class="px-5 py-3.5 text-right space-x-2"><button type="button" onclick="editConcours(${c.id})" class="text-elec text-xs font-semibold">Modifier</button><button type="button" onclick="delConcours(${c.id})" class="text-red-500 text-xs font-semibold">Supprimer</button></td></tr>`;
+    }).join('');
+
+    const qf = document.getElementById('qFilter');
+    const curQ = qf.value;
+    qf.innerHTML = '<option value="0">Tous les concours</option>' + db.concours.map(c => `<option value="${c.id}">${CM.escapeHtml(c.nom)}</option>`).join('');
+    qf.value = curQ || '0';
+    document.getElementById('qConcours').innerHTML = db.concours.map(c => `<option value="${c.id}">${CM.escapeHtml(c.nom)}</option>`).join('');
+
+    renderQuestions();
+
+    document.getElementById('articlesBody').innerHTML = db.articles.map(a => `
+        <tr><td class="px-5 py-3.5 font-semibold">${CM.escapeHtml(a.titre)}</td><td class="px-5 py-3.5">${CM.escapeHtml(a.categorie)}</td><td class="px-5 py-3.5">${Number(a.publie) ? 'Publié' : 'Brouillon'}</td><td class="px-5 py-3.5 text-right space-x-2"><button type="button" onclick="editArticle(${a.id})" class="text-elec text-xs font-semibold">Modifier</button><button type="button" onclick="delArticle(${a.id})" class="text-red-500 text-xs font-semibold">Supprimer</button></td></tr>
+    `).join('');
+
+    const me = CM.currentUser();
+    document.getElementById('usersBody').innerHTML = db.users.map(u => `
+        <tr><td class="px-5 py-3.5 font-semibold">${CM.escapeHtml(u.pseudo)}</td><td class="px-5 py-3.5 text-gray-500">${CM.escapeHtml(u.email)}</td><td class="px-5 py-3.5">${CM.escapeHtml(u.role)}</td><td class="px-5 py-3.5 text-right">${Number(u.id) === Number(me.id) ? '—' : `<button type="button" onclick="delUser(${u.id})" class="text-red-500 text-xs font-semibold">Supprimer</button>`}</td></tr>
+    `).join('');
+}
+
+function renderQuestions() {
+    const db = CM.getDB();
+    const cid = Number(document.getElementById('qFilter').value || 0);
+    const list = db.questions.filter(q => cid === 0 || Number(q.concours_id) === cid);
+    document.getElementById('questionsBody').innerHTML = list.map(q => `
+        <tr><td class="px-5 py-3.5 max-w-md">${CM.escapeHtml(q.enonce)}</td><td class="px-5 py-3.5 text-xs">${Number(q.multiple) ? 'Multiple' : 'Unique'}</td><td class="px-5 py-3.5">${Number(q.publie) ? 'Publiée' : 'Brouillon'}</td><td class="px-5 py-3.5 text-right space-x-2"><button type="button" onclick="editQuestion(${q.id})" class="text-elec text-xs font-semibold">Modifier</button><button type="button" onclick="delQuestion(${q.id})" class="text-red-500 text-xs font-semibold">Supprimer</button></td></tr>
+    `).join('');
+}
+
+function openConcoursModal() { document.getElementById('cId').value = ''; document.getElementById('cNom').value = ''; document.getElementById('cDom').value = ''; document.getElementById('cDesc').value = ''; document.getElementById('cPub').checked = true; document.getElementById('concoursModal').classList.remove('hidden'); }
+function editConcours(id) { const c = CM.getDB().concours.find(x => Number(x.id) === Number(id)); if (!c) return; document.getElementById('cId').value = c.id; document.getElementById('cNom').value = c.nom; document.getElementById('cDom').value = c.domaine || ''; document.getElementById('cDesc').value = c.description || ''; document.getElementById('cPub').checked = Boolean(Number(c.publie)); document.getElementById('concoursModal').classList.remove('hidden'); }
+function saveConcours(e) { e.preventDefault(); const db = CM.getDB(); const id = Number(document.getElementById('cId').value || 0); const obj = { id: id || CM.nextId(db.concours), nom: document.getElementById('cNom').value.trim(), domaine: document.getElementById('cDom').value.trim(), description: document.getElementById('cDesc').value.trim(), conditions: '', publie: document.getElementById('cPub').checked ? 1 : 0, created_at: new Date().toISOString() }; if (id) { const i = db.concours.findIndex(x => Number(x.id) === id); if (i !== -1) db.concours[i] = { ...db.concours[i], ...obj }; } else db.concours.push(obj); CM.saveDB(db); closeModal('concoursModal'); renderAll(); }
+function delConcours(id) { if (!confirm('Supprimer ce concours ?')) return; const db = CM.getDB(); db.concours = db.concours.filter(x => Number(x.id) !== Number(id)); db.questions = db.questions.filter(x => Number(x.concours_id) !== Number(id)); CM.saveDB(db); renderAll(); }
+
+function renderOptInputs(opts) {
+    document.getElementById('qOpts').innerHTML = opts.map((o, i) => `<div class="flex gap-2 items-center"><input type="checkbox" class="qo-ok" ${Number(o.is_correct) ? 'checked' : ''}><input type="text" required value="${CM.escapeHtml(o.texte)}" placeholder="Option ${i+1}" class="qo-txt cm-input px-3 py-2 text-sm flex-1"></div>`).join('');
+}
+function openQuestionModal() { document.getElementById('qId').value = ''; document.getElementById('qEnonce').value = ''; document.getElementById('qExp').value = ''; document.getElementById('qPub').checked = true; renderOptInputs([{texte:'',is_correct:1},{texte:'',is_correct:0},{texte:'',is_correct:0},{texte:'',is_correct:0}]); document.getElementById('questionModal').classList.remove('hidden'); }
+function editQuestion(id) { const db = CM.getDB(); const q = db.questions.find(x => Number(x.id) === Number(id)); if (!q) return; document.getElementById('qId').value = q.id; document.getElementById('qConcours').value = q.concours_id; document.getElementById('qEnonce').value = q.enonce; document.getElementById('qExp').value = q.explication || ''; document.getElementById('qPub').checked = Boolean(Number(q.publie)); renderOptInputs(db.options.filter(o => Number(o.question_id) === Number(q.id))); document.getElementById('questionModal').classList.remove('hidden'); }
+function saveQuestion(e) { e.preventDefault(); const db = CM.getDB(); const id = Number(document.getElementById('qId').value || 0); const qid = id || CM.nextId(db.questions); const txts = document.querySelectorAll('.qo-txt'); const oks = document.querySelectorAll('.qo-ok'); const newOpts = []; let corrCount = 0; txts.forEach((el, i) => { const ok = oks[i].checked ? 1 : 0; if (ok) corrCount++; newOpts.push({ id: CM.nextId(db.options) + i, question_id: qid, texte: el.value.trim(), is_correct: ok }); }); const qObj = { id: qid, concours_id: Number(document.getElementById('qConcours').value), matiere_id: null, enonce: document.getElementById('qEnonce').value.trim(), explication: document.getElementById('qExp').value.trim(), multiple: corrCount > 1 ? 1 : 0, difficulte: 1, publie: document.getElementById('qPub').checked ? 1 : 0 }; if (id) { const idx = db.questions.findIndex(x => Number(x.id) === id); if (idx !== -1) db.questions[idx] = qObj; db.options = db.options.filter(o => Number(o.question_id) !== id); } else { db.questions.push(qObj); } db.options.push(...newOpts); CM.saveDB(db); closeModal('questionModal'); renderAll(); }
+function delQuestion(id) { if (!confirm('Supprimer cette question ?')) return; const db = CM.getDB(); db.questions = db.questions.filter(x => Number(x.id) !== Number(id)); db.options = db.options.filter(x => Number(x.question_id) !== Number(id)); CM.saveDB(db); renderAll(); }
+
+function openArticleModal() { document.getElementById('aId').value = ''; document.getElementById('aTitre').value = ''; document.getElementById('aRes').value = ''; document.getElementById('aCont').value = '<p></p>'; document.getElementById('aPub').checked = true; document.getElementById('articleModal').classList.remove('hidden'); }
+function editArticle(id) { const a = CM.getDB().articles.find(x => Number(x.id) === Number(id)); if (!a) return; document.getElementById('aId').value = a.id; document.getElementById('aTitre').value = a.titre; document.getElementById('aCat').value = a.categorie; document.getElementById('aRes').value = a.resume; document.getElementById('aCont').value = a.contenu; document.getElementById('aPub').checked = Boolean(Number(a.publie)); document.getElementById('articleModal').classList.remove('hidden'); }
+function saveArticle(e) { e.preventDefault(); const db = CM.getDB(); const id = Number(document.getElementById('aId').value || 0); const titre = document.getElementById('aTitre').value.trim(); const obj = { id: id || CM.nextId(db.articles), titre, slug: CM.slugify(titre), categorie: document.getElementById('aCat').value, resume: document.getElementById('aRes').value.trim(), contenu: document.getElementById('aCont').value.trim(), temps_lecture: 4, auteur: 'Administration', publie: document.getElementById('aPub').checked ? 1 : 0, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') }; if (id) { const idx = db.articles.findIndex(x => Number(x.id) === id); if (idx !== -1) db.articles[idx] = { ...db.articles[idx], ...obj }; } else db.articles.unshift(obj); CM.saveDB(db); closeModal('articleModal'); renderAll(); }
+function delArticle(id) { if (!confirm('Supprimer cet article ?')) return; const db = CM.getDB(); db.articles = db.articles.filter(x => Number(x.id) !== Number(id)); CM.saveDB(db); renderAll(); }
+
+function delUser(id) { if (!confirm('Supprimer cet utilisateur ?')) return; const db = CM.getDB(); db.users = db.users.filter(x => Number(x.id) !== Number(id)); CM.saveDB(db); renderAll(); }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const user = CM.currentUser();
+    if (!CM.isAdmin(user)) { window.location.href = 'login.html'; return; }
+    CM.renderLayout('admin');
+    renderAll();
+});
+</script>
+</body>
+</html>
